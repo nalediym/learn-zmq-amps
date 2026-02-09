@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# ZMQ Learning - Terminal-based learning environment
+# Usage: zmq-learn [command] [args]
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LEARN_DIR="$(dirname "$SCRIPT_DIR")"
+CONTENT_DIR="$LEARN_DIR/content"
+PROGRESS_FILE="$LEARN_DIR/.zmq-progress.json"
+
+# Initialize progress file if needed
+[[ -f "$PROGRESS_FILE" ]] || echo '{"completed":[]}' > "$PROGRESS_FILE"
+
+show_menu() {
+    local lessons=(
+        "01_sockets.md:Part 1: Sockets Demystified:45 min"
+        "02_zmq_amps.md:Part 2: ZMQ & AMPS Introduction:45 min"
+        "03_streamwars.md:Part 3: Building StreamWars:60 min"
+    )
+    
+    printf '%s\n' "${lessons[@]}" | \
+        awk -F: '{printf "%-20s %-35s [%s]\n", $1, $2, $3}' | \
+        fzf --header="ZMQ Learning - Select a lesson (q to quit)" \
+            --preview="glow --style=dark $CONTENT_DIR/{1}" \
+            --preview-window=right:60% | \
+        awk '{print $1}'
+}
+
+cmd_lesson() {
+    local file="$1"
+    if [[ -f "$CONTENT_DIR/$file" ]]; then
+        glow --pager --style=dark "$CONTENT_DIR/$file"
+    else
+        echo "Lesson not found: $file"
+        exit 1
+    fi
+}
+
+cmd_exercise() {
+    local num="${1:-01}"
+    local exercise="$LEARN_DIR/exercises/ex${num}_*.py"
+    if ls $exercise 1>/dev/null 2>&1; then
+        echo "Starting exercise $num..."
+        python3 -i $exercise
+    else
+        echo "Exercise not found: $num"
+        exit 1
+    fi
+}
+
+case "${1:-menu}" in
+    menu)
+        selected=$(show_menu)
+        [[ -n "$selected" ]] && cmd_lesson "$selected"
+        ;;
+    lesson)
+        cmd_lesson "${2:-01_sockets.md}"
+        ;;
+    exercise)
+        cmd_exercise "${2:-01}"
+        ;;
+    session)
+        exec "$SCRIPT_DIR/zmq-session"
+        ;;
+    *)
+        echo "Usage: zmq-learn [menu|lesson|exercise|session]"
+        ;;
+esac

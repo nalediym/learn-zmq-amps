@@ -1,0 +1,80 @@
+ZMQ MESSAGING PATTERNS
+======================
+
+
+1. PUSH/PULL (Pipeline Pattern)
+───────────────────────────────
+
+   Work distribution - one sender, multiple workers
+
+         ┌────────────┐
+         │   PUSHER   │
+         │  (Source)  │
+         └─────┬──────┘
+               │
+               │ Work items flow down
+               ▼
+        ┌──────┴──────┐
+        │             │
+        ▼             ▼
+   ┌─────────┐   ┌─────────┐
+   │ PULLER  │   │ PULLER  │
+   │ Worker1 │   │ Worker2 │
+   └─────────┘   └─────────┘
+
+   - Load balancing: ZMQ distributes work fairly
+   - No reply expected
+   - Great for parallel processing
+
+
+
+2. PUB/SUB (Publish/Subscribe Pattern)
+──────────────────────────────────────
+
+   Broadcasting - one publisher, many subscribers
+
+         ┌─────────────┐
+         │  PUBLISHER  │
+         │  (Source)   │
+         └──────┬──────┘
+                │
+                │ Messages broadcast to ALL
+                ▼
+    ┌───────────┼───────────┐
+    │           │           │
+    ▼           ▼           ▼
+┌───────┐  ┌───────┐  ┌───────┐
+│ SUB A │  │ SUB B │  │ SUB C │
+└───────┘  └───────┘  └───────┘
+
+   - Topic filtering: Subscribers choose what to receive
+   - One-to-many broadcast
+   - No acknowledgment
+
+
+
+3. REQ/REP (Request/Reply Pattern)
+──────────────────────────────────
+
+   Classic client-server with strict alternation
+
+   ┌──────────┐              ┌──────────┐
+   │   REQ    │   request    │   REP    │
+   │ (Client) │─────────────►│ (Server) │
+   │          │◄─────────────│          │
+   └──────────┘    reply     └──────────┘
+
+   - Synchronous: Must alternate send/recv
+   - Built-in reliability features
+   - Simple request-response
+
+
+
+COMPARISON TABLE
+────────────────
+
+   Pattern    │ Direction  │ Use Case
+   ───────────┼────────────┼─────────────────────────
+   PUSH/PULL  │ One-way    │ Work distribution
+   PUB/SUB    │ Broadcast  │ Event notification
+   REQ/REP    │ Two-way    │ RPC, queries

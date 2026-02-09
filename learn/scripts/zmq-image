@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Display an image using feh
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LEARN_DIR="$(dirname "$SCRIPT_DIR")"
+IMAGE_DIR="$LEARN_DIR/content/images"
+
+if [[ -z "${1:-}" ]]; then
+    echo "Usage: zmq-image <image-name>"
+    exit 1
+fi
+
+IMAGE="$IMAGE_DIR/$1"
+
+if [[ -f "$IMAGE" ]]; then
+    feh --scale-down --auto-zoom "$IMAGE" &
+else
+    echo "Image not found: $IMAGE"
+    exit 1
+fi

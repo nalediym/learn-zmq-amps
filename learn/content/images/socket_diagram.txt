@@ -1,0 +1,42 @@
+SOCKET CONNECTION DIAGRAM
+=========================
+
+A socket is an endpoint for communication - like a phone.
+Two sockets can connect and exchange messages.
+
+
+    ┌─────────────────┐                    ┌─────────────────┐
+    │   PROGRAM A     │                    │   PROGRAM B     │
+    │                 │                    │                 │
+    │  ┌───────────┐  │                    │  ┌───────────┐  │
+    │  │  SOCKET   │  │                    │  │  SOCKET   │  │
+    │  │           │  │                    │  │           │  │
+    │  │  bind()   │◄─┼────────────────────┼──►  connect()│  │
+    │  │  :5555    │  │     MESSAGES       │  │  :5555    │  │
+    │  └───────────┘  │    ◄──────────►    │  └───────────┘  │
+    │                 │                    │                 │
+    └─────────────────┘                    └─────────────────┘
+           SERVER                               CLIENT
+
+
+KEY CONCEPTS:
+
+  bind()    - "I'm listening at this address"
+              Like publishing your phone number
+
+  connect() - "I want to talk to that address"
+              Like dialing someone's number
+
+  send()    - Send a message through the socket
+
+  recv()    - Receive a message from the socket
+
+
+TCP ADDRESS FORMAT:
+
+    tcp://hostname:port
+    
+    Examples:
+    - tcp://localhost:5555    (same machine)
+    - tcp://192.168.1.10:5555 (network address)
+    - tcp://*:5555            (bind to all interfaces)

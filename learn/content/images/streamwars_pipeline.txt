@@ -1,0 +1,89 @@
+STREAMWARS: COMPLETE PIPELINE ARCHITECTURE
+==========================================
+
+Real-time emoji battle system using ZMQ patterns
+
+
+                    PLAYER INPUT
+                         │
+                         ▼
+    ┌────────────────────────────────────────┐
+    │              VOTE GENERATOR            │
+    │         (Simulates player votes)       │
+    │                                        │
+    │   Generates: {"team": "X", "count": N} │
+    └────────────────┬───────────────────────┘
+                     │
+                     │ PUSH socket (:5557)
+                     ▼
+    ┌────────────────────────────────────────┐
+    │            VOTE PROCESSOR              │
+    │        (Aggregates & publishes)        │
+    │                                        │
+    │   PULL ← receives votes                │
+    │   Aggregates by team                   │
+    │   PUB  → publishes totals              │
+    └────────────────┬───────────────────────┘
+                     │
+                     │ PUB socket (:5556)
+                     ▼
+    ┌────────────────┴───────────────────────┐
+    │                                        │
+    ▼                                        ▼
+┌───────────────────┐          ┌─────────────────────┐
+│   LIVE DISPLAY    │          │   OTHER DISPLAYS    │
+│                   │          │                     │
+│   SUB socket      │          │   SUB socket        │
+│   Shows battle:   │          │   Could be:         │
+│                   │          │   - Web dashboard   │
+│   ALIENS vs ROBOTS│          │   - Mobile app      │
+│   [====|===]      │          │   - Stats tracker   │
+│                   │          │                     │
+└───────────────────┘          └─────────────────────┘
+
+
+SOCKET FLOW DETAIL
+──────────────────
+
+  ┌──────────┐  PUSH   ┌──────────┐  PUB    ┌──────────┐
+  │Generator │────────►│Processor │────────►│ Display  │
+  │  :5557   │  votes  │          │  totals │  :5556   │
+  └──────────┘         └──────────┘         └──────────┘
+
+  Port 5557: Vote submission (PUSH → PULL)
+  Port 5556: Score broadcast  (PUB  → SUB)
+
+
+MESSAGE FORMATS
+───────────────
+
+  Vote Message (PUSH/PULL):
+  {
+    "team": "aliens",
+    "count": 1
+  }
+
+  Score Update (PUB/SUB):
+  {
+    "aliens": 150,
+    "robots": 142,
+    "timestamp": "2024-01-15T10:30:00Z"
+  }
+
+
+WHY THIS ARCHITECTURE?
+──────────────────────
+
+  1. DECOUPLED: Each component runs independently
+  
+  2. SCALABLE: Add more generators or displays easily
+     
+     Generator ─┐
+     Generator ─┼─► Processor ─┬─► Display
+     Generator ─┘              ├─► Display
+                               └─► Display
+
+  3. RESILIENT: Components can restart without data loss
+     (ZMQ buffers messages during brief disconnects)
+
+  4. REAL-TIME: PUB/SUB ensures instant updates to all displays

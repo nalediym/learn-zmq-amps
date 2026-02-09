@@ -17,10 +17,23 @@ If pyzmq isn't installed:
 uv pip install pyzmq
 ```
 
-### 2. Install JupyterLab
+### 2. Choose Your Interface
+
+**Option A: Terminal TUI (Recommended)** - Fast, keyboard-driven, stays in terminal
+
+```bash
+# Install dependencies
+brew install fzf glow bat feh
+
+# Run the learning environment
+./scripts/zmq-learn
+```
+
+**Option B: Jupyter Lab** - Browser-based, rich formatting
 
 ```bash
 uv pip install jupyterlab
+jupyter lab
 ```
 
 ### 3. Test Everything Works
@@ -35,16 +48,48 @@ You should see "MockAMPS test complete!"
 
 ## How to Learn
 
-### Start JupyterLab
+### Option A: Terminal TUI (Recommended)
+
+Fast startup (~40ms), keyboard-driven, no browser needed.
+
+**Quick Start:**
+```bash
+./scripts/zmq-learn          # Interactive menu
+./scripts/zmq-learn lesson 01_sockets.md   # View specific lesson
+./scripts/zmq-learn exercise 01            # Run exercise
+./scripts/zmq-session        # Full tmux learning environment
+```
+
+**Tmux Session Layout:**
+```
+┌───────────────────────────────────┬─────────────────────────────────────┐
+│ LESSON (glow)                     │ PYTHON REPL                         │
+│                                   │                                     │
+│ $ glow content/01_sockets.md      │ >>> import socket                   │
+│                                   │ >>> sock = socket.socket(...)       │
+│ A socket is a phone line...       │ >>> sock                            │
+│                                   │ <socket.socket fd=3...>             │
+├───────────────────────────────────┼─────────────────────────────────────┤
+│ OPENCODE (Claude)                 │ TERMINAL                            │
+│                                   │                                     │
+│ > what does bind() do?            │ $ python exercises/ex01.py server   │
+│                                   │ [SERVER] Listening on 5560...       │
+└───────────────────────────────────┴─────────────────────────────────────┘
+```
+
+**View images (diagrams):**
+```bash
+./scripts/zmq-image socket_diagram.txt   # Opens in feh
+```
+
+### Option B: Jupyter Lab
 
 ```bash
 cd /Users/naledi/Projects/learn-zmq-amps
 jupyter lab
 ```
 
-This opens `http://localhost:8888` in your browser. Everything runs locally on your machine.
-
-### Recommended Layout: Split Screen
+This opens `http://localhost:8888` in your browser.
 
 ```
 ┌─────────────────────────────────┐ ┌─────────────────────────────────┐
@@ -61,10 +106,6 @@ This opens `http://localhost:8888` in your browser. Everything runs locally on y
 │                                 │ │                                 │
 └─────────────────────────────────┘ └─────────────────────────────────┘
 ```
-
-**Why this setup?**
-- JupyterLab: Clean notebook interface, built for learning
-- opencode: Ask Claude questions as you go, get unstuck fast
 
 opencode can see your project files, so you can say things like:
 - "explain the code in exercises/ex01_raw_socket_collector.py"
@@ -184,7 +225,18 @@ python3 solutions/sol03_complete_pipeline.py dashboard
 
 ```
 learn/
-├── notebooks/           # Theory + interactive examples
+├── scripts/             # TUI launcher scripts
+│   ├── zmq-learn        # Main menu & lesson viewer
+│   ├── zmq-session      # Tmux 4-pane learning environment
+│   └── zmq-image        # Image viewer (feh wrapper)
+│
+├── content/             # Markdown lessons (for TUI)
+│   ├── 01_sockets.md
+│   ├── 02_zmq_amps.md
+│   ├── 03_streamwars.md
+│   └── images/          # Diagrams for feh
+│
+├── notebooks/           # Jupyter notebooks (alternative)
 │   ├── 01_sockets_demystified.ipynb
 │   ├── 02_zmq_and_amps_intro.ipynb
 │   └── 03_building_streamwars.ipynb
@@ -206,7 +258,11 @@ learn/
 ### Commands
 
 ```bash
-# Start learning
+# TUI approach (recommended)
+./scripts/zmq-learn              # Interactive menu
+./scripts/zmq-session            # Full tmux environment
+
+# Jupyter approach
 jupyter lab
 
 # Test MockAMPS

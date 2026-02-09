@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Sets up a tmux session for ZMQ learning
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LEARN_DIR="$(dirname "$SCRIPT_DIR")"
+SESSION="zmq-learn"
+
+# Kill existing session if present
+tmux kill-session -t "$SESSION" 2>/dev/null || true
+
+# Create new session
+tmux new-session -d -s "$SESSION" -c "$LEARN_DIR"
+
+# Pane 0 (top-left): Lesson viewer
+tmux send-keys "glow content/01_sockets.md" C-m
+
+# Pane 1 (top-right): Python REPL
+tmux split-window -h -c "$LEARN_DIR"
+tmux send-keys "python3" C-m
+
+# Pane 2 (bottom-left): opencode
+tmux select-pane -t 0
+tmux split-window -v -c "$LEARN_DIR"
+tmux send-keys "echo 'Run: opencode'" C-m
+
+# Pane 3 (bottom-right): Terminal for exercises
+tmux select-pane -t 2
+tmux split-window -v -c "$LEARN_DIR"
+
+# Balance panes
+tmux select-layout tiled
+
+# Select first pane
+tmux select-pane -t 0
+
+# Attach
+tmux attach -t "$SESSION"
