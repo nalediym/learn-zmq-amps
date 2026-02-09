@@ -1,0 +1,109 @@
+# Lima VM for running AMPS server (x86_64 Linux on macOS ARM64)
+#
+# Usage:
+#   limactl start ./amps-vm.yaml    # Create and start VM
+#   limactl shell amps-vm           # Shell into VM  
+#   limactl stop amps-vm            # Stop VM
+#   limactl delete amps-vm          # Delete VM (cleanup!)
+#
+# AMPS will be available at: tcp://localhost:9007/amps/json
+# Admin UI at: http://localhost:8085
+
+# Use x86_64 architecture (required for AMPS)
+arch: x86_64
+
+# Lightweight VM settings
+cpus: 2
+memory: 2GiB
+disk: 5GiB    # Hard cap - can never exceed this
+
+# Use Ubuntu (good compatibility with AMPS)
+images:
+  - location: https://cloud-images.ubuntu.com/releases/22.04/release/ubuntu-22.04-server-cloudimg-amd64.img
+    arch: x86_64
+
+# Mount project directory (read-only is fine for config)
+mounts:
+  - location: "~"
+    writable: false
+  - location: "/tmp/lima"
+    writable: true
+
+# Expose AMPS ports to macOS host
+portForwards:
+  - guestPort: 9007
+    hostPort: 9007
+  - guestPort: 8085
+    hostPort: 8085
+
+# Setup script - runs once when VM is created
+provision:
+  - mode: system
+    script: |
+      #!/bin/bash
+      set -eux -o pipefail
+
+      echo "=== Setting up AMPS VM ==="
+      
+      # Create AMPS directory
+      mkdir -p /opt/amps
+      mkdir -p /var/amps/journals
+      
+      # Copy AMPS from mounted home directory
+      AMPS_SRC="/Users/naledi/Downloads/AMPS-5.3.5.54-Release-Linux"
+      if [ -d "$AMPS_SRC" ]; then
+        cp -r "$AMPS_SRC"/* /opt/amps/
+        chmod +x /opt/amps/bin/*
+        echo "AMPS installed to /opt/amps"
+      else
+        echo "ERROR: AMPS not found at $AMPS_SRC"
+        echo "Download from https://www.crankuptheamps.com/evaluate"
+        exit 1
+      fi
+      
+      # Copy config from project
+      CONFIG_SRC="/Users/naledi/Projects/learn-zmq-amps/amps-config/amps-config.xml"
+      if [ -f "$CONFIG_SRC" ]; then
+        cp "$CONFIG_SRC" /opt/amps/config.xml
+        echo "Config copied from project"
+      fi
+      
+      # Create systemd service for AMPS
+      cat > /etc/systemd/system/amps.service << 'EOF'
+      [Unit]
+      Description=AMPS Server
+      After=network.target
+
+      [Service]
+      Type=simple
+      ExecStart=/opt/amps/bin/ampServer /opt/amps/config.xml
+      Restart=on-failure
+      RestartSec=5
+
+      [Install]
+      WantedBy=multi-user.target
+      EOF
+      
+      # Enable and start AMPS
+      systemctl daemon-reload
+      systemctl enable amps
+      systemctl start amps
+      
+      echo "=== AMPS VM setup complete ==="
+      echo "AMPS running on port 9007"
+
+# Message shown after VM starts
+message: |
+  AMPS server is running!
+  
+  Connect from Python:
+    from AMPS import Client
+    c = Client("test")
+    c.connect("tcp://localhost:9007/amps/json")
+  
+  Admin UI: http://localhost:8085
+  
+  Commands:
+    limactl shell amps-vm           # Shell into VM
+    limactl stop amps-vm            # Stop AMPS
+    limactl delete amps-vm          # Delete everything (cleanup)

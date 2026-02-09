@@ -1,0 +1,57 @@
+# StreamWars + ZMQ/AMPS Learning Lab
+# Install with: pip install -r requirements.txt
+# Or with uv: uv pip install -r requirements.txt
+
+# =============================================================
+# Core Messaging
+# =============================================================
+pyzmq                   # ZeroMQ Python bindings
+
+# =============================================================
+# AMPS Client
+# Note: AMPS Python client may need to be installed separately
+# Download from: https://www.crankuptheamps.com/downloads
+# Or: pip install amps (if available in your environment)
+# =============================================================
+# amps                           # Uncomment if available via pip
+
+# =============================================================
+# Jupyter Notebooks
+# =============================================================
+ipykernel
+jupyter 
+notebook
+
+
+# =============================================================
+# Data & Visualization
+# =============================================================
+pandas
+matplotlib
+
+# =============================================================
+# YouTube API (for StreamWars collectors)
+# =============================================================
+google-api-python-client
+google-auth
+google-auth-oauthlib
+
+# =============================================================
+# Spotify API (optional, for future collectors)
+# =============================================================
+spotipy
+
+# =============================================================
+# Utilities
+# =============================================================
+python-dotenv             # Environment variable management
+requests                   # HTTP requests
+aiohttp                    # Async HTTP
+
+# =============================================================
+# Development
+# =============================================================
+pytest
+pytest-asyncio
+black
+ruff

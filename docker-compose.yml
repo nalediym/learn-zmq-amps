@@ -1,0 +1,52 @@
+version: '3.8'
+
+# StreamWars Infrastructure
+#
+# AMPS: Use Lima VM instead of Docker (see amps-vm.yaml)
+#   just amps-start   # Start AMPS in x86_64 Linux VM
+#   just amps-stop    # Stop
+#   just amps-delete  # Cleanup
+#
+# This file is only for optional services (Redis, etc.)
+
+services:
+  # =============================================================
+  # AMPS Server (requires 60East license/download)
+  # =============================================================
+  # Uncomment and configure when you have real AMPS:
+  #
+  # amps:
+  #   image: your-amps-image:latest  # Build from 60East download
+  #   container_name: streamwars-amps
+  #   ports:
+  #     - "9007:9007"   # JSON transport
+  #     - "9008:9008"   # Admin console
+  #   volumes:
+  #     - ./amps-config:/config:ro
+  #     - amps-data:/var/amps
+  #   command: /opt/amps/bin/ampServer /config/amps-config.xml
+  #   restart: unless-stopped
+
+  # =============================================================
+  # Redis (optional - for caching if needed)
+  # =============================================================
+  redis:
+    image: redis:7-alpine
+    container_name: streamwars-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    profiles:
+      - with-redis  # Only starts with: docker-compose --profile with-redis up
+
+networks:
+  default:
+    name: streamwars
+
+volumes:
+  redis-data:
+    driver: local
+  # amps-data:
+  #   driver: local

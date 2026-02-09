@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  StreamWars AMPS Configuration
+  For Docker container running on linux/amd64
+-->
+<AMPSConfig>
+    <Name>streamwars</Name>
+    
+    <!-- Admin Interface: http://localhost:8085 -->
+    <Admin>
+        <InetAddr>0.0.0.0:8085</InetAddr>
+    </Admin>
+    
+    <!-- Logging to stdout for Docker -->
+    <Logging>
+        <Target>
+            <Protocol>stdout</Protocol>
+            <Level>info</Level>
+        </Target>
+    </Logging>
+    
+    <!-- Transports -->
+    <Transports>
+        <!-- Main JSON transport for Python clients -->
+        <Transport>
+            <Name>json-tcp</Name>
+            <Type>tcp</Type>
+            <InetAddr>0.0.0.0:9007</InetAddr>
+            <Protocol>amps</Protocol>
+            <MessageType>json</MessageType>
+        </Transport>
+    </Transports>
+    
+    <!-- State of World (SOW) - Current value cache -->
+    <SOW>
+        <!-- YouTube video statistics -->
+        <Topic>
+            <Name>videos</Name>
+            <MessageType>json</MessageType>
+            <Key>/video_id</Key>
+        </Topic>
+        
+        <!-- YouTube channel statistics -->
+        <Topic>
+            <Name>channels</Name>
+            <MessageType>json</MessageType>
+            <Key>/channel_id</Key>
+        </Topic>
+        
+        <!-- Artist aggregate stats -->
+        <Topic>
+            <Name>artists</Name>
+            <MessageType>json</MessageType>
+            <Key>/artist_id</Key>
+        </Topic>
+        
+        <!-- Milestone events -->
+        <Topic>
+            <Name>milestones</Name>
+            <MessageType>json</MessageType>
+            <Key>/event_id</Key>
+        </Topic>
+    </SOW>
+    
+    <!-- Transaction Log for history/replay -->
+    <TransactionLog>
+        <JournalDirectory>/var/amps/journals</JournalDirectory>
+        <MinJournalSize>10MB</MinJournalSize>
+        
+        <Topic>
+            <Name>videos</Name>
+            <MessageType>json</MessageType>
+        </Topic>
+        
+        <Topic>
+            <Name>channels</Name>
+            <MessageType>json</MessageType>
+        </Topic>
+    </TransactionLog>
+    
+</AMPSConfig>
